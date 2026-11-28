@@ -265,6 +265,24 @@ export {
   type Span,
 } from "./audio/shortSfx";
 export {ShortAudio, type ShortAudioProps} from "./audio/ShortAudio";
+export {Pop, type PopProps} from "./motion/Pop";
+export {CameraPush, cameraPushKeyframes, type CameraPushProps} from "./motion/CameraPush";
+export {ProgressChip, type ProgressChipProps} from "./layout/ProgressChip";
+export {
+  BLOCK_COLORS,
+  ColorBlock,
+  blockTextColor,
+  type BlockColor,
+  type ColorBlockProps,
+} from "./layout/ColorBlock";
+export {
+  DoublingCoins,
+  RunwayMeter,
+  Seesaw,
+  type DoublingCoinsProps,
+  type RunwayMeterProps,
+  type SeesawProps,
+} from "./illustration/ConceptProps";
 // fonts.ts is NOT re-exported on purpose: it needs @remotion/google-fonts.
 
 export {RoundedFrame, roundedFrameDuration, type RoundedFrameProps} from "./annotations/RoundedFrame";

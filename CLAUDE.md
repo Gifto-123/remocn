@@ -50,6 +50,7 @@
 - Every beat has one motion verb (grow, drop, slide, swing, shake, pop, stack, count, …) that is animated, not just drawn. Name it in the beat sheet. A static image revealed by `DrawOn` alone does not count; the subject itself must move.
 - No shot longer than 2.5 s (75 frames). Split longer beats into consecutive shots, each with its own hero or a changed hero state (new pose, new object, new number). Shots stay inside one beat and one claim; the hand plan still covers the whole beat. Cut shots with a `whooshTransition` cue.
 - Numbered lists ("3 reasons", "step 2") get a progress chip on every list shot: numerals like `2/5`, `fontSize ≥ 80`, centered at the top of the safe zone (y ≥ 200), animated on each step. Numerals don't count toward text density; the chip is not a `MarkerText` and not counted toward the per-beat max.
+- Motion kit: verb "pop" → `Pop`; "push" → `CameraPush`; list shots → `ProgressChip`; color-block backgrounds → `ColorBlock` (first child of the beat); concept verbs → `DoublingCoins` (double), `RunwayMeter` (drain), `Seesaw` (tip). Pass `start`/`delay` as beat-local frames, after the hand finishes its slot.
 - Palette color-block backgrounds are allowed: a full-bleed flat fill from sage green, terracotta, slate blue or mustard (no gradient, no texture). Exception to the cream-paper rule; use it on a shot basis for emphasis or a section change, keep ink outlines on the subject, and check text contrast. Crimson stays negatives only.
 
 ## SFX rules (mandatory)
@@ -122,10 +123,10 @@ Import a whole category in compositions: `from "../../whiteboard/data"`. Inside 
 |---|---|---|
 | `core/` | all | `DrawOn`, `HandPen`, `MarkerText`, `MarkerParagraph`/`MarkerList`, `planHand`, `path`, `timeline`, `assets`, `presets`, `theme` (palette, fonts) |
 | `annotations/` | D | `Hand*` (circle, underline, arrow, check, cross, strike, bracket, divider), `HighlighterSweep`, `EraserWipe`, `RoundedFrame` |
-| `illustration/` | A, C | `Person`, `SpeechBubble`/`ThoughtBubble`, `MoneyProps`, `DrawnProps` (`Draw`) |
+| `illustration/` | A, C | `Person`, `SpeechBubble`/`ThoughtBubble`, `MoneyProps`, `DrawnProps` (`Draw`), `ConceptProps` (animated: `DoublingCoins`, `RunwayMeter`, `Seesaw`) |
 | `data/` | B | `HandBarChart`, `HandLineChart`, `CandlestickChart`, `NumberCounter`, `MoneyFlow`, `ComparisonTable`, `CompanyBuilding`, `FinanceCharts` |
-| `layout/` | all | `SceneKit` (`Beat`, `Pic`, `T`, `CT`, `Num`, `SAFE`), `PaperSurface`, `EditorialCard`, `LowerThird`, `Captions` |
-| `motion/` | all | `Whiteboard`, `WhiteboardCamera`, `Transitions` |
+| `layout/` | all | `SceneKit` (`Beat`, `Pic`, `T`, `CT`, `Num`, `SAFE`), `ProgressChip`, `ColorBlock`, `PaperSurface`, `EditorialCard`, `LowerThird`, `Captions` |
+| `motion/` | all | `Pop`, `CameraPush`, `Whiteboard`, `WhiteboardCamera`, `Transitions` |
 | `audio/` | all | `WhiteboardAudio`, `sfxEngine`, `masterAudio`, `motionTrace` |
 
 - Layering, lower never imports higher: `core → annotations → illustration → data → layout → motion → audio`. Sole exception: `data/ComparisonTable` uses `motion/Whiteboard`.
