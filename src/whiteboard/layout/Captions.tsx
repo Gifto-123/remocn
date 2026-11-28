@@ -153,7 +153,7 @@ export type CaptionsProps = {
 };
 
 export const Captions: React.FC<CaptionsProps> = ({
-  captions,
+  captions = [],
   combineTokensWithinMilliseconds = 800,
   top = CAPTION_SAFE_ZONE.top,
   bottom = CAPTION_SAFE_ZONE.bottom,
