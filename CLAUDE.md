@@ -40,9 +40,17 @@
 
 ## Beat sheet rules (mandatory)
 
-- Before any code, post a beat sheet table for the short: beat | narration span | claim (≤8 words) | visual type (A–D) | exact visual | components/assets. Wait for approval before implementing.
+- Before any code, post a beat sheet table for the short: beat | narration span | claim (≤8 words) | visual type (A–D) | exact visual | motion verb | shots (≤75f each) | components/assets. Wait for approval before implementing.
 - One claim per beat.
 - Mute test: with no audio, a viewer must understand the beat's claim within 2 seconds. If not, redesign the visual.
+
+## Retention rules (mandatory)
+
+- Hero element ≥65% of the canvas: its width ≥ 702 px (of 1080) or its height ≥ 1248 px (of 1920). One hero per shot. With `Pic`, use `size` 720–900.
+- Every beat has one motion verb (grow, drop, slide, swing, shake, pop, stack, count, …) that is animated, not just drawn. Name it in the beat sheet. A static image revealed by `DrawOn` alone does not count; the subject itself must move.
+- No shot longer than 2.5 s (75 frames). Split longer beats into consecutive shots, each with its own hero or a changed hero state (new pose, new object, new number). Shots stay inside one beat and one claim; the hand plan still covers the whole beat. Cut shots with a `whooshTransition` cue.
+- Numbered lists ("3 reasons", "step 2") get a progress chip on every list shot: numerals like `2/5`, `fontSize ≥ 80`, centered at the top of the safe zone (y ≥ 200), animated on each step. Numerals don't count toward text density; the chip is not a `MarkerText` and not counted toward the per-beat max.
+- Palette color-block backgrounds are allowed: a full-bleed flat fill from sage green, terracotta, slate blue or mustard (no gradient, no texture). Exception to the cream-paper rule; use it on a shot basis for emphasis or a section change, keep ink outlines on the subject, and check text contrast. Crimson stays negatives only.
 
 ## SFX rules (mandatory)
 
