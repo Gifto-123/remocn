@@ -8,7 +8,7 @@
 - Phase 2 (prompts): after approval, if any beat needs AI images (types A, C only), output prompts in exactly this format, then stop: `(image 1 detailed prompt, image 2 detailed prompt, image 3 detailed prompt, ...)`, one per needed image, numbered in beat order. Never assume images exist. Skip the phase if no images needed.
 - User generates images and places them in `public/assets/<short>/`, then says so.
 - Phase 3 (verify assets): list `public/assets/<short>/`; inspect each image; check count, names, size/format vs the AI image spec and style lock. Report missing or off-spec images and stop until fixed.
-- Phase 4 (build): compose with shared components via category barrels: `from "../whiteboard/<category>"` (see Component map; preview any component in `src/compositions/showcase/`). Implement at `src/compositions/<short>.tsx`, register in `src/Root.tsx`.
+- Phase 4 (build): compose with shared components via category barrels: `from "../whiteboard/<category>"` (see Component map). Implement at `src/compositions/<short>.tsx`, register in `src/Root.tsx`.
 - Phase 5 (SFX): export `SFX` and `SHORT_DURATION` from the short (see SFX rules), render `public/audio/<short>/sfx.wav`, add `<ShortAudio>`.
 - Verify with `pnpm lint` and `pnpm build`; keep all work scoped to the active short.
 
@@ -62,7 +62,6 @@
 - Render: `pnpm export-sfx -- --from src/compositions/<short>.tsx --out public/audio/<short>/sfx.wav --voice public/narration/<short>/<short>.json`. Output is 48 kHz stereo, ducked under the voice (`--duck`, default -5 dB).
 - Play with `<ShortAudio short voice="narration/<short>/<file>" />`. Re-render the WAV after any timing change.
 - Recorded foley (optional): `public/audio/foley/{marker,eraser,whoosh,pop,ping,penTap}.wav` via `--foley-dir`; missing files fall back to synth.
-- Audio-only components are exempt from the showcase rule.
 
 ## Layout rules (mandatory)
 
@@ -113,7 +112,6 @@ Remotion + React + TypeScript video project. Keep repository exploration focused
 - `src/compositions/` — individual video compositions and demos; add new shorts here.
 - `src/whiteboard/` — reusable components, one folder per category (see Component map). `src/whiteboard/index.ts` is the stable root barrel; `src/whiteboard/categories.ts` is the category registry.
 - `src/Root.tsx` — Remotion composition registry/entry point. Register compositions here with `<Composition />`.
-- `src/compositions/showcase/` — live demo of every component (`ComponentShowcase` + one composition per component in Studio, grouped by category).
 
 ## Component map
 
@@ -130,7 +128,7 @@ Import a whole category in compositions: `from "../../whiteboard/data"`. Inside 
 | `audio/` | all | `WhiteboardAudio`, `sfxEngine`, `masterAudio`, `motionTrace` |
 
 - Layering, lower never imports higher: `core → annotations → illustration → data → layout → motion → audio`. Sole exception: `data/ComparisonTable` uses `motion/Whiteboard`.
-- New component: put it in the lowest category that fits, add one `export *` line to that folder's `index.ts`, add a showcase section in `src/compositions/showcase/sections.tsx` with its `category`.
+- New component: put it in the lowest category that fits, add one `export *` line to that folder's `index.ts`.
 - New category: add it to `categories.ts`, create the folder and its `index.ts`.
 - `fonts.ts` stays at `src/whiteboard/` (`scripts/export-sfx.mjs` skips it by path). Root barrel names are a stable API; do not remove any.
 
