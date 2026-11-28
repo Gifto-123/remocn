@@ -1,49 +1,13 @@
 import React from "react";
-import {Composition, Folder} from "remotion";
-import {
-  ComponentShowcase,
-  SECTION_GROUPS,
-  SHOWCASE_DURATION,
-  SHOWCASE_FPS,
-  SHOWCASE_HEIGHT,
-  SHOWCASE_WIDTH,
-  sectionComponent,
-} from "./compositions/showcase";
+import {Composition} from "remotion";
 
-/** One composition per section, built once so component identity stays stable. */
-const GROUPS = SECTION_GROUPS.map(({category, sections}) => ({
-  category,
-  items: sections.map((section) => ({section, Component: sectionComponent(section)})),
-}));
+import {Short1, SHORT_DURATION, SHORT1_FPS, SHORT1_HEIGHT, SHORT1_WIDTH} from "./compositions/short1";
 
 export const RemotionRoot: React.FC = () => {
   return (
     <>
-      <Composition
-        id="ComponentShowcase"
-        component={ComponentShowcase}
-        durationInFrames={SHOWCASE_DURATION}
-        fps={SHOWCASE_FPS}
-        width={SHOWCASE_WIDTH}
-        height={SHOWCASE_HEIGHT}
-      />
-      <Folder name="Components">
-        {GROUPS.map(({category, items}) => (
-          <Folder key={category.id} name={category.title}>
-            {items.map(({section, Component}) => (
-              <Composition
-                key={section.id}
-                id={section.id}
-                component={Component}
-                durationInFrames={section.duration}
-                fps={SHOWCASE_FPS}
-                width={SHOWCASE_WIDTH}
-                height={SHOWCASE_HEIGHT}
-              />
-            ))}
-          </Folder>
-        ))}
-      </Folder>
+<Composition id="Short1" component={Short1} durationInFrames={SHORT_DURATION} fps={SHORT1_FPS} width={SHORT1_WIDTH} height={SHORT1_HEIGHT} />
+
     </>
   );
 };
