@@ -8,7 +8,7 @@
 - Phase 2 (prompts): after approval, if any beat needs AI images (types A, C only), output prompts in exactly this format, then stop: `(image 1 detailed prompt, image 2 detailed prompt, image 3 detailed prompt, ...)`, one per needed image, numbered in beat order. Never assume images exist. Skip the phase if no images needed.
 - User generates images and places them in `public/assets/<short>/`, then says so.
 - Phase 3 (verify assets): list `public/assets/<short>/`; inspect each image; check count, names, size/format vs the AI image spec and style lock. Report missing or off-spec images and stop until fixed.
-- Phase 4 (build): compose with shared components via category barrels: `from "../whiteboard/<category>"` (see Component map; preview any component in `src/compositions/showcase/`). Implement at `src/compositions/<short>.tsx`, register in `src/Root.tsx`.
+- Phase 4 (build): compose with shared components via category barrels: `from "../whiteboard/<category>"` (see Component map). Implement at `src/compositions/<short>.tsx`, register in `src/Root.tsx`.
 - Phase 5 (SFX): export `SFX` and `SHORT_DURATION` from the short (see SFX rules), render `public/audio/<short>/sfx.wav`, add `<ShortAudio>`.
 - Verify with `pnpm lint` and `pnpm build`; keep all work scoped to the active short.
 
@@ -40,9 +40,18 @@
 
 ## Beat sheet rules (mandatory)
 
-- Before any code, post a beat sheet table for the short: beat | narration span | claim (≤8 words) | visual type (A–D) | exact visual | components/assets. Wait for approval before implementing.
+- Before any code, post a beat sheet table for the short: beat | narration span | claim (≤8 words) | visual type (A–D) | exact visual | motion verb | shots (≤75f each) | components/assets. Wait for approval before implementing.
 - One claim per beat.
 - Mute test: with no audio, a viewer must understand the beat's claim within 2 seconds. If not, redesign the visual.
+
+## Retention rules (mandatory)
+
+- Hero element ≥65% of the canvas: its width ≥ 702 px (of 1080) or its height ≥ 1248 px (of 1920). One hero per shot. With `Pic`, use `size` 720–900.
+- Every beat has one motion verb (grow, drop, slide, swing, shake, pop, stack, count, …) that is animated, not just drawn. Name it in the beat sheet. A static image revealed by `DrawOn` alone does not count; the subject itself must move.
+- No shot longer than 2.5 s (75 frames). Split longer beats into consecutive shots, each with its own hero or a changed hero state (new pose, new object, new number). Shots stay inside one beat and one claim; the hand plan still covers the whole beat. Cut shots with a `whooshTransition` cue.
+- Numbered lists ("3 reasons", "step 2") get a progress chip on every list shot: numerals like `2/5`, `fontSize ≥ 80`, centered at the top of the safe zone (y ≥ 200), animated on each step. Numerals don't count toward text density; the chip is not a `MarkerText` and not counted toward the per-beat max.
+- Motion kit: verb "pop" → `Pop`; "push" → `CameraPush`; list shots → `ProgressChip`; color-block backgrounds → `ColorBlock` (first child of the beat); concept verbs → `DoublingCoins` (double), `RunwayMeter` (drain), `Seesaw` (tip). Pass `start`/`delay` as beat-local frames, after the hand finishes its slot.
+- Palette color-block backgrounds are allowed: a full-bleed flat fill from sage green, terracotta, slate blue or mustard (no gradient, no texture). Exception to the cream-paper rule; use it on a shot basis for emphasis or a section change, keep ink outlines on the subject, and check text contrast. Crimson stays negatives only.
 
 ## SFX rules (mandatory)
 
@@ -53,7 +62,6 @@
 - Render: `pnpm export-sfx -- --from src/compositions/<short>.tsx --out public/audio/<short>/sfx.wav --voice public/narration/<short>/<short>.json`. Output is 48 kHz stereo, ducked under the voice (`--duck`, default -5 dB).
 - Play with `<ShortAudio short voice="narration/<short>/<file>" />`. Re-render the WAV after any timing change.
 - Recorded foley (optional): `public/audio/foley/{marker,eraser,whoosh,pop,ping,penTap}.wav` via `--foley-dir`; missing files fall back to synth.
-- Audio-only components are exempt from the showcase rule.
 
 ## Layout rules (mandatory)
 
@@ -104,7 +112,6 @@ Remotion + React + TypeScript video project. Keep repository exploration focused
 - `src/compositions/` — individual video compositions and demos; add new shorts here.
 - `src/whiteboard/` — reusable components, one folder per category (see Component map). `src/whiteboard/index.ts` is the stable root barrel; `src/whiteboard/categories.ts` is the category registry.
 - `src/Root.tsx` — Remotion composition registry/entry point. Register compositions here with `<Composition />`.
-- `src/compositions/showcase/` — live demo of every component (`ComponentShowcase` + one composition per component in Studio, grouped by category).
 
 ## Component map
 
@@ -114,14 +121,14 @@ Import a whole category in compositions: `from "../../whiteboard/data"`. Inside 
 |---|---|---|
 | `core/` | all | `DrawOn`, `HandPen`, `MarkerText`, `MarkerParagraph`/`MarkerList`, `planHand`, `path`, `timeline`, `assets`, `presets`, `theme` (palette, fonts) |
 | `annotations/` | D | `Hand*` (circle, underline, arrow, check, cross, strike, bracket, divider), `HighlighterSweep`, `EraserWipe`, `RoundedFrame` |
-| `illustration/` | A, C | `Person`, `SpeechBubble`/`ThoughtBubble`, `MoneyProps`, `DrawnProps` (`Draw`) |
+| `illustration/` | A, C | `Person`, `SpeechBubble`/`ThoughtBubble`, `MoneyProps`, `DrawnProps` (`Draw`), `ConceptProps` (animated: `DoublingCoins`, `RunwayMeter`, `Seesaw`) |
 | `data/` | B | `HandBarChart`, `HandLineChart`, `CandlestickChart`, `NumberCounter`, `MoneyFlow`, `ComparisonTable`, `CompanyBuilding`, `FinanceCharts` |
-| `layout/` | all | `SceneKit` (`Beat`, `Pic`, `T`, `CT`, `Num`, `SAFE`), `PaperSurface`, `EditorialCard`, `LowerThird`, `Captions` |
-| `motion/` | all | `Whiteboard`, `WhiteboardCamera`, `Transitions` |
+| `layout/` | all | `SceneKit` (`Beat`, `Pic`, `T`, `CT`, `Num`, `SAFE`), `ProgressChip`, `ColorBlock`, `PaperSurface`, `EditorialCard`, `LowerThird`, `Captions` |
+| `motion/` | all | `Pop`, `CameraPush`, `Whiteboard`, `WhiteboardCamera`, `Transitions` |
 | `audio/` | all | `WhiteboardAudio`, `sfxEngine`, `masterAudio`, `motionTrace` |
 
 - Layering, lower never imports higher: `core → annotations → illustration → data → layout → motion → audio`. Sole exception: `data/ComparisonTable` uses `motion/Whiteboard`.
-- New component: put it in the lowest category that fits, add one `export *` line to that folder's `index.ts`, add a showcase section in `src/compositions/showcase/sections.tsx` with its `category`.
+- New component: put it in the lowest category that fits, add one `export *` line to that folder's `index.ts`.
 - New category: add it to `categories.ts`, create the folder and its `index.ts`.
 - `fonts.ts` stays at `src/whiteboard/` (`scripts/export-sfx.mjs` skips it by path). Root barrel names are a stable API; do not remove any.
 
