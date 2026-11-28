@@ -1,5 +1,5 @@
 import React from "react";
-import {AbsoluteFill, staticFile} from "remotion";
+import {AbsoluteFill, Sequence, staticFile} from "remotion";
 import {TransitionSeries, linearTiming} from "@remotion/transitions";
 import type {Caption} from "@remotion/captions";
 import {
@@ -49,14 +49,19 @@ import {
   EditorialCard,
   LowerThird,
   Num,
+  ColorBlock,
   Pic,
+  ProgressChip,
   T,
   YearBadge,
+  blockTextColor,
   centerX,
   fitFont,
   textW,
 } from "../../whiteboard/layout";
 import {
+  CameraPush,
+  Pop,
   Whiteboard,
   WhiteboardCamera,
   handWipe,
@@ -876,6 +881,118 @@ const EditorialCardBody: React.FC = () => (
   </>
 );
 
+/* ---------- 31. Pop ---------- */
+const PP = planHand({l: LBL}, {label: "showcase/pop", limit: 150});
+const PopBody: React.FC = () => (
+  <>
+    <Label {...PP.l} text="Pop" />
+    <Pop x={370} y={400} delay={30}>
+      <Illus.Coin size={340} />
+    </Pop>
+    <Pop x={370} y={760} delay={55}>
+      <Illus.PiggyBank size={340} />
+    </Pop>
+    <Pop x={370} y={1120} delay={80}>
+      <Illus.Safe size={340} />
+    </Pop>
+  </>
+);
+
+/* ---------- 32. CameraPush ---------- */
+const CPUSH = planHand({l: LBL}, {label: "showcase/camera-push", limit: 150});
+const CameraPushBody: React.FC = () => (
+  <>
+    <CameraPush from={1} to={1.4} delay={20} duration={100} x={540} y={820}>
+      <div style={{position: "absolute", left: 190, top: 480}}>
+        <Illus.Safe size={700} />
+      </div>
+    </CameraPush>
+    <Label {...CPUSH.l} text="CameraPush" />
+  </>
+);
+
+/* ---------- 33. ProgressChip ---------- */
+const PCHIP = planHand({l: LBL}, {label: "showcase/progress-chip", limit: 180});
+const ProgressChipBody: React.FC = () => (
+  <>
+    {[1, 2, 3].map((n) => (
+      <Sequence key={n} from={(n - 1) * 55} durationInFrames={n === 3 ? 70 : 55}>
+        <ProgressChip index={n} total={3} delay={2} />
+        <Pop x={240} y={480} delay={6}>
+          {n === 1 ? <Illus.Coin size={600} /> : n === 2 ? <Illus.PiggyBank size={600} /> : <Illus.Safe size={600} />}
+        </Pop>
+      </Sequence>
+    ))}
+    <CT {...PCHIP.l} text="ProgressChip" fontSize={100} y={1180} color={P.terracotta} />
+  </>
+);
+
+/* ---------- 34. ColorBlock ---------- */
+const BLOCKS = [
+  {color: "sage", wipe: "up"},
+  {color: "terracotta", wipe: "left"},
+  {color: "slate", wipe: "circle"},
+  {color: "mustard", wipe: "down"},
+] as const;
+const ColorBlockBody: React.FC = () => (
+  <>
+    {BLOCKS.map((b, i) => (
+      <Sequence key={b.color} from={i * 50} durationInFrames={50}>
+        <ColorBlock color={b.color} wipe={b.wipe} />
+        <Pop x={290} y={460} delay={8}>
+          <Illus.Coin size={500} />
+        </Pop>
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            width: 1080,
+            top: 1100,
+            textAlign: "center",
+            fontFamily: EDITORIAL_FONTS.head,
+            fontWeight: 800,
+            fontSize: 100,
+            color: blockTextColor(b.color),
+          }}
+        >
+          {b.color.toUpperCase()}
+        </div>
+      </Sequence>
+    ))}
+  </>
+);
+
+/* ---------- 35-37. Concept props ---------- */
+const DC = planHand({l: LBL}, {label: "showcase/doubling-coins", limit: 150});
+const DoublingCoinsBody: React.FC = () => (
+  <>
+    <Label {...DC.l} text="DoublingCoins" />
+    <div style={{position: "absolute", left: 180, top: 400}}>
+      <Illus.DoublingCoins size={720} start={30} />
+    </div>
+  </>
+);
+
+const RM = planHand({l: LBL}, {label: "showcase/runway-meter", limit: 150});
+const RunwayMeterBody: React.FC = () => (
+  <>
+    <Label {...RM.l} text="RunwayMeter" />
+    <div style={{position: "absolute", left: 90, top: 560}}>
+      <Illus.RunwayMeter width={900} start={30} duration={70} />
+    </div>
+  </>
+);
+
+const SS = planHand({l: LBL}, {label: "showcase/seesaw", limit: 150});
+const SeesawBody: React.FC = () => (
+  <>
+    <Label {...SS.l} text="Seesaw" />
+    <div style={{position: "absolute", left: 180, top: 420}}>
+      <Illus.Seesaw size={720} start={30} />
+    </div>
+  </>
+);
+
 /* ---------- registry (grouped by category; order = reel order) ---------- */
 export const SECTIONS: Section[] = [
   // core
@@ -906,11 +1023,18 @@ export const SECTIONS: Section[] = [
   {id: "money-props-b", title: "MoneyProps 2/2", category: "illustration", duration: 200, Body: MoneyPropsBBody},
   {id: "drawn-props-a", title: "DrawnProps 1/2", category: "illustration", duration: 200, Body: DrawnPropsABody},
   {id: "drawn-props-b", title: "DrawnProps 2/2", category: "illustration", duration: 190, Body: DrawnPropsBBody},
+  {id: "doubling-coins", title: "DoublingCoins", category: "illustration", duration: 150, Body: DoublingCoinsBody},
+  {id: "runway-meter", title: "RunwayMeter", category: "illustration", duration: 150, Body: RunwayMeterBody},
+  {id: "seesaw", title: "Seesaw", category: "illustration", duration: 150, Body: SeesawBody},
   // layout
   {id: "pic", title: "Pic", category: "layout", duration: 130, Body: PicBody},
   {id: "captions", title: "Captions", category: "layout", duration: 150, Body: CaptionsBody},
   {id: "editorial-card", title: "EditorialCard", category: "layout", duration: 150, Body: EditorialCardBody},
+  {id: "progress-chip", title: "ProgressChip", category: "layout", duration: 180, Body: ProgressChipBody},
+  {id: "color-block", title: "ColorBlock", category: "layout", duration: 200, Body: ColorBlockBody},
   // motion
+  {id: "pop", title: "Pop", category: "motion", duration: 150, Body: PopBody},
+  {id: "camera-push", title: "CameraPush", category: "motion", duration: 150, Body: CameraPushBody},
   {id: "transitions", title: "Transitions", category: "motion", duration: TRANSITIONS_DURATION, Body: TransitionsBody},
   {id: "whiteboard-camera", title: "WhiteboardCamera", category: "motion", duration: 170, Body: CameraBody},
   {id: "whiteboard", title: "Whiteboard", category: "motion", duration: 40 + WB_TOTAL + 24, Body: WhiteboardBody},
