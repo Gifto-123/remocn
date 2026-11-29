@@ -1,143 +1,200 @@
-# Response style: reply in ultra-concise telegraphic style with zero conversational filler, explanations, or pleasantries—output only code diffs and essential commands.
+# Remocn: Personal Finance Stick-Figure Shorts Pipeline
 
-## Short workflow
+Remotion + React + TypeScript + three.js. Goal: a complete pipeline for vertical YouTube Shorts for a faceless personal finance channel, in a "low-poly 3D world + 2D stick-figure narrator" explainer style. Driven by voice-over audio + Whisper JSON.
 
-- Trigger: when the user types `start <short>` (for example, `start short1`), immediately execute the workflow for that short; do not ask which short.
-- Work on exactly one short per task. Each video is one short (`short1`, `short2`, …); no scenes, no long form.
-- Phase 1 (analyze): read narration audio and narration JSON in `public/narration/<short>/`; study `public/assets/reference-imgs/`; derive timing, beats, visual requirements. Post beat sheet (see Beat sheet rules); wait for approval.
-- Phase 2 (prompts): after approval, if any beat needs AI images (types A, C only), output prompts in exactly this format, then stop: `(image 1 detailed prompt, image 2 detailed prompt, image 3 detailed prompt, ...)`, one per needed image, numbered in beat order. Never assume images exist. Skip the phase if no images needed.
-- User generates images and places them in `public/assets/<short>/`, then says so.
-- Phase 3 (verify assets): list `public/assets/<short>/`; inspect each image; check count, names, size/format vs the AI image spec and style lock. Report missing or off-spec images and stop until fixed.
-- Phase 4 (build): compose with shared components via category barrels: `from "../whiteboard/<category>"` (see Component map). Implement at `src/compositions/<short>.tsx`, register in `src/Root.tsx`.
-- Phase 5 (SFX): export `SFX` and `SHORT_DURATION` from the short (see SFX rules), render `public/audio/<short>/sfx.wav`, add `<ShortAudio>`.
-- Verify with `pnpm lint` and `pnpm build`; keep all work scoped to the active short.
+The look is inspired by a general-interest stick-figure explainer style. It is adapted to this channel, not copied: own narrator, own palette emphasis, money-specific props and visuals.
 
-## Canvas lock (mandatory)
+## Working rules
 
-- Format: 9:16 portrait, 1080×1920, 30fps, YouTube Shorts. Every composition uses `CANVAS_PRESETS.youtubeShort` for width, height and fps. Never use `youtubeLong`.
-- Safe zone (Shorts UI overlays): all text and key visuals inside x 60–960, y 200–1480. Backgrounds may bleed to the edges.
-- One centered column. Stack vertically; no side-by-side layouts.
-- Text `fontSize ≥ 80`. Hero numbers `≥ 200`.
+- Remotion's official, recommended approach always wins (docs + Remotion plugin guidance). Never build a custom replacement for something Remotion ships (`@remotion/captions`, `@remotion/transitions`, `@remotion/three`, `@remotion/media`, `@remotion/google-fonts`, `@remotion/paths`, `@remotion/layout-utils`). Delete custom code that duplicates it.
+- When changing code, always give complete files. No partial edits or patch instructions.
+- All timing is deterministic and frame-based (`useCurrentFrame`, `interpolate`, `spring`). No CSS transitions, no `Math.random()` (use `random(seed)`).
+- 3D scenes render through `<ThreeCanvas>` from `@remotion/three`. No `useFrame`; drive everything from the Remotion frame.
+- Assets live in `public/` and load via `staticFile()`. Never import from `build/`, `dist/`, `out/`, `renders/`.
+- Reusable code goes in `src/kit/`; one short = one file in `src/shorts/`. A short never contains logic that belongs in the kit.
+- Every money figure shown on screen comes from code or the script, never invented. Calculations (compound growth, daily savings totals) are computed in code from stated inputs.
+- Keep work scoped to the active phase. Update the Progress tracker at the end of every phase (status + date + notes), then stop and wait for approval.
+- Verify every phase with `pnpm lint` and a Studio check before marking it done.
 
-## Style lock (mandatory)
+## Channel and content formats
 
-- Source of truth: `public/assets/reference-imgs/`. Read it before choosing or generating any asset. Match it exactly.
-- Look: flat vector cartoon on cream paper (`EDITORIAL_PALETTE.paper`), thick dark outlines, flat fills. No gradients, shading, textures, glow, haze, bokeh, film grain or photorealism. One subject per image. At most a soft oval ground shadow.
-- Palette: sage green, terracotta/orange, slate blue, mustard yellow, ink-black outline. Crimson only for negatives.
-- Characters: round head, stick arms and legs, flat-colour torso, minimal face. Base is `character-man.png`, with the same proportions in every short.
-- Objects and icons: like the icon-sheet references (thick outline, flat fills).
-- Reuse `hand-pen.png`, `money-stack-color.png` and `money-stack-sketch.png`.
-- AI image spec: 1080×1920 portrait, or a square cutout on a transparent background. Prompt base: `flat vector sticker illustration, thick black outline, flat fills in sage green, terracotta, slate blue and mustard, cream paper background, single subject centered, 9:16 portrait, no text, no gradients, no photorealism`.
-- Banned: dark cinematic photos, stock photography, frames or boxes around images on paper.
-- Only type D evidence screenshots may be photoreal.
+Niche: personal finance, faceless, Shorts.
 
-## Hand rules (mandatory)
+| Format | Priority | Example titles | Pattern |
+|---|---|---|---|
+| 1. Curiosity-driven money rules | High | 7 Money Rules Your Parents Got Wrong; 5 Things Poor People Buy That Keep Them Poor; 6 Financial Habits That Make You Look Rich but Keep You Broke; 4 Things You Should Never Do With Your First Salary | Numbered list. One rule/item per beat, each with a clear verdict. |
+| 2. Financial history and storytelling | High | The Man Who Invented the Credit Card; How the Richest Families Built Generational Wealth; The Great Depression: How Ordinary People Lost Everything; How Banks Make Money From Your Money | Story arc in period settings with costumed characters and a timeline. |
+| 3. Relatable financial scenarios | Medium | What Happens If You Save $5 Every Day?; Two People Earn the Same Salary. One Becomes Wealthy.; Why Your Salary Disappears Before the End of the Month; What Happens If You Invest Your First $1,000? | Cause and effect with numbers. Side-by-side people, counters, growth/drain visuals. |
 
-- One hand per short. Route all pen actions—images, text, and annotations—through `planHand()`; never hardcode `delay` on a hand element.
-- Derive `at` from the narration JSON word start: `(seconds × 30) - beat start`.
-- Images must use the hand. Never set `showHand={false}` to fix overlap; fix the hand plan.
-- Fix every `[handPlan]` console warning before finishing the short.
+Each format gets a reusable short template (Phase 9), so a new short in any format is mostly script + narration + beat sheet.
 
-## Beat sheet rules (mandatory)
+## Style bible (source of truth for every phase)
 
-- Before any code, post a beat sheet table for the short: beat | narration span | claim (≤8 words) | visual type (A–D) | exact visual | motion verb | shots (≤75f each) | components/assets. Wait for approval before implementing.
-- One claim per beat.
-- Mute test: with no audio, a viewer must understand the beat's claim within 2 seconds. If not, redesign the visual.
+### Format
+- 9:16 vertical Shorts, 1080x1920, 30 fps. Stage is centered in the frame; blurred, mirrored side pillars fill the rest.
+- No static thumbnail text or title card. The animated first frame is the cover (the hook is visual and starts at frame 0).
+- No logo, watermark or large headline text in frame.
 
-## Retention rules (mandatory)
+### Characters
+- Minimalist 2D stick figure: round white head, dot eyes, thin black line body.
+- One recurring channel narrator with its own signature look (decided in Phase 3: distinct hat/shirt colour and one money-themed accessory so it differs from the reference style). Supporting stick figures for other roles.
+- Roles identified by hats and clothing colour, not facial detail:
+  - modern: parents, boss, cashier, shopper, banker (suit + tie), "rich-looking broke" person (flashy, gold accessories)
+  - history: top hat, bowler hat, police cap, moustache for historical figures, period clothing colours
+- Scenario format uses two clearly different people (Person A / Person B) in contrasting shirt colours (e.g. teal vs red) that stay consistent through the short.
+- Exaggerated expressions: wide eyes, raised brows, sweat, shock, sly smile, eye-roll.
+- Placement: centre or centre-right, face large and readable on mobile. Occasional big close-up characters cropped at the edges for depth.
 
-- Hero element ≥65% of the canvas: its width ≥ 702 px (of 1080) or its height ≥ 1248 px (of 1920). One hero per shot. With `Pic`, use `size` 720–900.
-- Every beat has one motion verb (grow, drop, slide, swing, shake, pop, stack, count, …) that is animated, not just drawn. Name it in the beat sheet. A static image revealed by `DrawOn` alone does not count; the subject itself must move.
-- No shot longer than 2.5 s (75 frames). Split longer beats into consecutive shots, each with its own hero or a changed hero state (new pose, new object, new number). Shots stay inside one beat and one claim; the hand plan still covers the whole beat. Cut shots with a `whooshTransition` cue.
-- Numbered lists ("3 reasons", "step 2") get a progress chip on every list shot: numerals like `2/5`, `fontSize ≥ 80`, centered at the top of the safe zone (y ≥ 200), animated on each step. Numerals don't count toward text density; the chip is not a `MarkerText` and not counted toward the per-beat max.
-- Motion kit: verb "pop" → `Pop`; "push" → `CameraPush`; list shots → `ProgressChip`; color-block backgrounds → `ColorBlock` (first child of the beat); concept verbs → `DoublingCoins` (double), `RunwayMeter` (drain), `Seesaw` (tip). Pass `start`/`delay` as beat-local frames, after the hand finishes its slot.
-- Palette color-block backgrounds are allowed: a full-bleed flat fill from sage green, terracotta, slate blue or mustard (no gradient, no texture). Exception to the cream-paper rule; use it on a shot basis for emphasis or a section change, keep ink outlines on the subject, and check text contrast. Crimson stays negatives only.
+### Color
+- Flat, saturated accents on muted, warm, slightly desaturated environments.
+- Semantic colour use across the channel: gold/amber = money and wealth, teal = good / growth / wins, red = loss / mistake / debt, purple = secondary accent (banks, credit, "system" things).
+- Environments: grey tile, brown wood, green grass, dark vault green, warm sepia for history.
+- White heads on darker backgrounds for contrast. Flat light with soft shading; no photorealism.
 
-## SFX rules (mandatory)
+### Backgrounds (3D, low-poly)
+- Bright clean lighting, no realistic shadows, continuous ambient motion.
+- Modern money environments: bank vault, bank lobby, ATM street, kitchen table with bills, supermarket aisle, phone/app screen world, office desk, payday street, car dealership, luxury store window.
+- History environments: 1920s street and stock exchange floor, 1930s bread line / soup kitchen, old counting house, early credit-card era diner, manor / estate for generational wealth.
+- Story-specific props in every frame (giant vault door, receipt, coin stack, calendar, price tag).
+- Ambient motion: coins dropping, ticker tape, cars passing, calendar pages flipping, fuse/arrow of growth, newspaper spinning in.
 
-- Sound effects only. No background music.
-- Every short exports `SFX: ShortSfx` and `SHORT_DURATION` (frames). Build `SFX` from the same `planHand()` plans the beats render with: `handPlanSfx(PLAN, {start: beatStart})`; merge with `mergeSfx(...)`. Never retype timings.
-- Plans live at module level (`const PLAN_A = planHand(...)`) so the CLI can read them headlessly.
-- Manual cues via `cueAt(frame, kind)`: `whooshTransition` on every beat cut, `pop`/`ping` on a key number or verdict reveal. Max 1 accent per beat.
-- Render: `pnpm export-sfx -- --from src/compositions/<short>.tsx --out public/audio/<short>/sfx.wav --voice public/narration/<short>/<short>.json`. Output is 48 kHz stereo, ducked under the voice (`--duck`, default -5 dB).
-- Play with `<ShortAudio short voice="narration/<short>/<file>" />`. Re-render the WAV after any timing change.
-- Recorded foley (optional): `public/audio/foley/{marker,eraser,whoosh,pop,ping,penTap}.wav` via `--foley-dir`; missing files fall back to synth.
+### Shots and camera
+- Mostly locked-off. Hard cuts do the work: cut every 2-4 s (60-120 frames). No long takes, no slow fades.
+- Shot types: wide/establishing, medium, close-up (face, hands, wallet, phone, receipt), bird's-eye (table of bills, chart from above), POV (phone/bank-app view), cutaway diagram (how a bank loans out deposits, how interest compounds).
+- Camera moves only to follow action (tracking) or for a slow push-in on a reveal (a total, a verdict). No decorative pan/tilt.
+- Clear focal point: character + prop + background tell the story in under 1 second.
 
-## Layout rules (mandatory)
+### Animation
+- Characters: walk cycle, arm swing, pointing, shrug, facepalm, swiping a card, handing over cash, eye-roll, sweat, sly smile, shock, squash on comedy beats; idle breathing, blinking, head turns.
+- Money explainer animations synced to narration:
+  - counters that tick up/down (salary draining, savings growing)
+  - coin/bill stacks that grow, fall, or get pulled away
+  - compound growth curve drawing itself, side-by-side curves for two people
+  - salary bar draining through bills (rent, subscriptions, food)
+  - calendar flipping through days/years
+  - bank cutaway: deposit goes in, loan goes out, interest comes back
+  - vs split: same salary, two outcomes
+- Labels pop in with the action: short, uppercase, tied to a word (e.g. "RULE 3", "$5 / DAY", "1929", "INTEREST", "BROKE").
 
-- `Pic` is a `size × size` square, `size ≤ 900`, centered at `x = (1080 − size) / 2`. No text may enter its box: text `y ≥ pic.y + size + 40`, or text bottom `≤ pic.y − 40`.
-- Text width ≈ `0.7 × fontSize × chars` (Manrope 800 caps). Center it at `x = (1080 − width) / 2`. Left edge `≥ 60`, right edge `≤ 960`. If it doesn't fit, cut words or break the line; never go below `fontSize 80`.
-- Stacked lines: next `y ≥ prev y + 1.2 × prev fontSize`.
-- Before finishing, check each beat's final frame in Studio. Fix overlap by moving `x`/`y`/`size`, never by hiding the hand.
+### Captions
+- Word-by-word kinetic captions, bottom-center, small white lowercase with black outline/shadow.
+- 1-2 words visible at a time, each word appears as spoken. Not karaoke highlight.
 
-## Text density rules (mandatory)
+### Tone
+- Playful, quirky, educational, deadpan stickman. Feels like an animated explainer, not live-action or cinematic. Serious history beats (Great Depression) stay respectful: restrained expressions, muted palette, no jokes at victims' expense.
+- Not financial advice. Claims must be factual; sources for history and statistics noted in each short's beat sheet.
 
-- Max 2 `MarkerText` per beat. Exception: timeline/sequence beats, one label per node (max 3).
-- Max 3 words per text (symbols and numerals don't count). No sentences, captions, or small sub-labels.
-- Show only the key number, name, or verdict; narration carries the rest. Dates, tickers, and qualifiers stay in narration unless the beat is about them.
-- Prefer an image over a label. Never label what an image already shows.
-- Cut text by deleting its `planHand()` slot; keep remaining `at` values; re-center the layout and re-check overlap rules.
+## Build phases
 
-## Visual type rules (mandatory)
+Each phase ends with: deliverables working in Studio, lint clean, tracker updated, user approval.
 
-Every beat uses exactly one of four visual types. Classify each beat from its narration before choosing assets or components. No other types. AI-generated images are allowed only for types A and C.
+### Phase 0: Reset
+- Remove the old whiteboard/editorial pipeline: `src/whiteboard/`, `src/lib` leftovers, `Composition.tsx` template, old short workflow rules, unused references in `Root.tsx`.
+- Decide per file whether anything is reusable (SFX engine, `scripts/export-sfx.mjs`); keep only what the new phases need.
+- Fix `package.json`: the `captions` script points to a missing `scripts/to-captions.mjs`; recreate it in Phase 7 or remove it now.
+- Create the new folder layout: `src/kit/{stage,theme,character,world,shot,props,money,captions,audio}`, `src/shorts/`, `src/templates/`, `public/{narration,audio,assets}/`.
+- Clean `.claudeignore` for the new layout.
+- Done when: project starts in Studio with one empty registered composition and `pnpm lint` passes.
 
-### A. Hook and story imagery
+### Phase 1: Stage and canvas
+- Canvas preset: 1080x1920, 30 fps, one `CANVAS` constant used by every composition.
+- `Stage` component: centered content area plus blurred, mirrored side pillars (duplicated content scaled/flipped with CSS blur, no custom render pass).
+- Safe zones (Shorts UI): captions band bottom-center, keep key visuals clear of top and right-edge overlays.
+- Open decision to confirm here: stage width vs pillar width.
+- Done when: a test composition shows the stage, pillars and safe-zone overlay (Studio-only guide).
 
-- Use for: hooks, company introductions, market crashes, economic events, storytelling.
-- Style-lock illustration (character + object), full-bleed 9:16 on paper. No dark overlay, no photoreal.
+### Phase 2: Theme and fonts
+- `theme.ts`: palette tokens with the semantic money colours (gold, teal, red, purple), muted warm environment colours, white head, black line, outline widths, caption style.
+- Fonts via `@remotion/google-fonts` (caption font + label font), loaded with the official `loadFont()`.
+- Done when: a swatch/typography test composition renders all tokens.
 
-### B. Animated financial data
+### Phase 3: Stick-figure character system
+- SVG character rig: head, eyes, brows, mouth, torso, arms, legs, optional moustache.
+- Costume layer: hats (top hat, bowler, police cap), suit + tie (banker), shirt colours, one accessory slot (gold chain, briefcase, shopping bag, phone).
+- Channel narrator design: decide signature colour + accessory here (open decision).
+- Expressions (wide eyes, raised brows, shock, sly smile, sweat, eye-roll) and poses (idle, walk cycle, point, shrug, facepalm, hand over cash, swipe card, pull pockets out, duck).
+- Procedural idle: breathing bob, blinking, head turn toward a target.
+- Squash/stretch helper for comedy beats; `spring`-based pops.
+- Done when: a character sheet composition shows every pose, expression and costume, including Person A / Person B and period costumes.
 
-- Use for: stock movements, revenue, earnings, market capitalization, comparisons, statistics.
-- Build in code with `src/whiteboard/` primitives from `whiteboard/data` (`HandBarChart`, `HandLineChart`, `CandlestickChart`, `NumberCounter`, `ComparisonTable`, `MoneyFlow`). Exact figures come from code, never from images. No AI images.
+### Phase 4: 3D world kit
+- `World` wrapper around `<ThreeCanvas>`: flat bright lighting, no realistic shadows, low-poly materials.
+- Place 2D characters over or inside the 3D scene (screen-space layer over the canvas, or billboards in-scene; pick the official-friendly option and record it).
+- Environment modules, one per file. First three: bank vault, kitchen table with bills, 1929 street / exchange floor (one modern, one domestic, one history). Add the rest on demand per short.
+- Ambient motion hooks (coins, ticker tape, cars, calendar pages, newspapers), frame-driven.
+- Done when: a test composition renders the three environments with ambient motion and a character on top.
 
-### C. Editorial illustrations
+### Phase 5: Shot system and camera
+- `Shot` component with a `type` (wide, medium, closeUp, birdsEye, pov, cutaway), duration, camera preset.
+- Camera presets: locked, follow (track a target), pushIn (slow, on reveals). Nothing else.
+- Hard-cut sequencing via `TransitionSeries` (cut only, no fades). Enforce 60-120 frame shot length with a dev warning.
+- Done when: a 6-shot test sequence cuts through all shot types.
 
-- Use for abstract concepts: inflation, institutional investors, market manipulation, economic pressure.
-- Prefer hand-drawn diagrams (`DrawOn`/SVG paths). If an AI image is used, follow the style lock: one subject, transparent cutout, no frame, no rotation, no multiply blend.
+### Phase 6: Props and explainer animation
+- Pop-in label component (spring scale + overshoot), uppercase, tied to a word timestamp. Includes a list counter label (e.g. "RULE 3") for Format 1.
+- Generic prop library: vault door, carpet, lantern, road, elevator sign, phone, price tag, receipt, calendar.
+- Diagram animations: shape morph, fast growth, cross-section cutaway (via `@remotion/paths` where it fits).
+- Done when: a props test composition shows each animation driven by a frame cue.
 
-### D. Evidence and documentary visuals
+### Phase 6b: Money visuals kit (`src/kit/money`)
+- Props: coin, coin stack, bill, bill stack, wallet, piggy bank, credit card, ATM, paycheck, bank building, house, car, debt chain.
+- Data animations (numbers computed in code): `Counter` (up/down, currency formatted), `GrowthCurve` (compound growth, one or two lines), `DrainBar` (salary draining through labeled expenses), `SplitVs` (Person A vs Person B), `BankFlow` (deposit, loan, interest), `Timeline` (years/events for history).
+- Verdict marks: red X / green check stamps for Format 1.
+- Done when: a money test composition shows every prop and data animation with realistic sample numbers.
 
-- Use for: headlines, company filings, financial reports, news events, historical evidence.
-- Use real screenshots or crops (filing excerpt, docket, headline) in `RoundedFrame`; mark the key line with `HighlighterSweep` or `HandCircle`. No AI images.
+### Phase 7: Captions
+- Whisper JSON to Remotion `Caption[]` via `scripts/to-captions.mjs` (`pnpm captions`).
+- Display with the official `createTikTokStyleCaptions` (very small `combineTokensWithinMilliseconds` for 1-2 words per page), `@remotion/layout-utils` for fitting.
+- Style: small white lowercase, black outline/shadow, bottom-center, each word appears as spoken.
+- Done when: a sample narration shows word-by-word captions in sync.
 
-# Remocn
+### Phase 8: Audio and SFX
+- Narration via `@remotion/media`. Sound effects only for hits, whooshes on cuts, pops on labels, coin/cash-register cues on money moments; no music unless requested.
+- Decide: keep and adapt `scripts/export-sfx.mjs`, or replace with Remotion-native audio cues (prefer the native route).
+- Done when: a sample short plays narration plus cue-driven SFX without drift.
 
-Remotion + React + TypeScript video project. Keep repository exploration focused on `src/` and `public/assets/`.
+### Phase 9: Short workflow and format templates
+- Trigger `start <short>`: read `public/narration/<short>/` (wav + Whisper JSON), identify the format (1, 2 or 3), derive beats.
+- Post a beat/shot sheet for approval: beat | narration span | claim | shot type | environment | characters/props | camera | label | source (for facts).
+- Templates in `src/templates/`:
+  - `ListShort` (Format 1): hook, N items each with counter label + scene + verdict, close.
+  - `StoryShort` (Format 2): hook, setting + timeline, turning point, consequence, takeaway.
+  - `ScenarioShort` (Format 3): setup, Person A / B or day-by-day, numbers pay off, takeaway.
+- Build `src/shorts/<short>.tsx`, register in `Root.tsx`, wire captions and audio.
+- Define the mute test (viewer understands each shot in under 1 s) and the checklist run before marking a short done.
+- Done when: the workflow runs start to finish on one real narration.
 
-## Important paths
+### Phase 10: Pilot shorts and QA
+- Pilot 1: one Format 1 short (high priority). Pilot 2: one Format 2 short to validate the history side (costumes, period environments, timeline). Format 3 is validated when its first short is built.
+- Review: pacing (cuts every 2-4 s), caption sync, safe zones, character readability on mobile, number accuracy, render time.
+- Render with `pnpm exec remotion render` and fix what breaks; document the final render command.
+- Done when: both pilots are approved and the pipeline is declared stable.
 
-- `public/assets/` — source images, fonts, audio, and other assets served through Remotion's `staticFile()`.
-- `src/compositions/` — individual video compositions and demos; add new shorts here.
-- `src/whiteboard/` — reusable components, one folder per category (see Component map). `src/whiteboard/index.ts` is the stable root barrel; `src/whiteboard/categories.ts` is the category registry.
-- `src/Root.tsx` — Remotion composition registry/entry point. Register compositions here with `<Composition />`.
+## Progress tracker
 
-## Component map
+| Phase | Name | Status | Date | Notes |
+|---|---|---|---|---|
+| 0 | Reset | Not started | | |
+| 1 | Stage and canvas | Not started | | |
+| 2 | Theme and fonts | Not started | | |
+| 3 | Stick-figure character system | Not started | | |
+| 4 | 3D world kit | Not started | | |
+| 5 | Shot system and camera | Not started | | |
+| 6 | Props and explainer animation | Not started | | |
+| 6b | Money visuals kit | Not started | | |
+| 7 | Captions | Not started | | |
+| 8 | Audio and SFX | Not started | | |
+| 9 | Short workflow and format templates | Not started | | |
+| 10 | Pilot shorts and QA | Not started | | |
 
-Import a whole category in compositions: `from "../../whiteboard/data"`. Inside `src/whiteboard/` import sibling files directly (`../core/HandPen`), never a barrel.
+Status values: Not started, In progress, Awaiting approval, Done.
 
-| Category | Visual type | Contents |
-|---|---|---|
-| `core/` | all | `DrawOn`, `HandPen`, `MarkerText`, `MarkerParagraph`/`MarkerList`, `planHand`, `path`, `timeline`, `assets`, `presets`, `theme` (palette, fonts) |
-| `annotations/` | D | `Hand*` (circle, underline, arrow, check, cross, strike, bracket, divider), `HighlighterSweep`, `EraserWipe`, `RoundedFrame` |
-| `illustration/` | A, C | `Person`, `SpeechBubble`/`ThoughtBubble`, `MoneyProps`, `DrawnProps` (`Draw`), `ConceptProps` (animated: `DoublingCoins`, `RunwayMeter`, `Seesaw`) |
-| `data/` | B | `HandBarChart`, `HandLineChart`, `CandlestickChart`, `NumberCounter`, `MoneyFlow`, `ComparisonTable`, `CompanyBuilding`, `FinanceCharts` |
-| `layout/` | all | `SceneKit` (`Beat`, `Pic`, `T`, `CT`, `Num`, `SAFE`), `ProgressChip`, `ColorBlock`, `PaperSurface`, `EditorialCard`, `LowerThird`, `Captions` |
-| `motion/` | all | `Pop`, `CameraPush`, `Whiteboard`, `WhiteboardCamera`, `Transitions` |
-| `audio/` | all | `WhiteboardAudio`, `sfxEngine`, `masterAudio`, `motionTrace` |
+## Repo map (target)
 
-- Layering, lower never imports higher: `core → annotations → illustration → data → layout → motion → audio`. Sole exception: `data/ComparisonTable` uses `motion/Whiteboard`.
-- New component: put it in the lowest category that fits, add one `export *` line to that folder's `index.ts`.
-- New category: add it to `categories.ts`, create the folder and its `index.ts`.
-- `fonts.ts` stays at `src/whiteboard/` (`scripts/export-sfx.mjs` skips it by path). Root barrel names are a stable API; do not remove any.
-
-## Architecture
-
-- Remotion renders React components frame-by-frame; composition metadata defines id, dimensions, fps, duration, and default props.
-- Prefer reusable primitives from `src/whiteboard/` over duplicating animation logic in compositions.
-- Use `staticFile()` for files under `public/`; do not import generated media from `build/`, `dist/`, `out/`, or `renders/`.
-- Keep timing deterministic and frame-based. Put reusable duration calculations beside their component.
-- Generated directories and heavy dependencies are excluded by `.claudeignore`.
-
-
+- `src/Root.tsx`: composition registry.
+- `src/kit/`: reusable pipeline code, one folder per concern (stage, theme, character, world, shot, props, money, captions, audio).
+- `src/templates/`: format templates (ListShort, StoryShort, ScenarioShort).
+- `src/shorts/`: one file per short.
+- `public/narration/<short>/`: voice-over wav + Whisper JSON.
+- `public/assets/`: images, fonts, other static files.
+- `scripts/`: Node helpers (captions, optional SFX export).
