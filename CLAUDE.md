@@ -41,7 +41,7 @@ Each format gets a reusable short template (Phase 9), so a new short in any form
 - Roles identified by hats and clothing colour, not facial detail:
   - modern: parents, boss, cashier, shopper, banker (suit + tie), "rich-looking broke" person (flashy, gold accessories)
   - history: top hat, bowler hat, police cap, moustache for historical figures, period clothing colours
-- Scenario format uses two clearly different people (Person A / Person B) in contrasting shirt colours (e.g. teal vs red) that stay consistent through the short.
+- Scenario format uses two clearly different people (Person A / Person B) in contrasting shirt colours that stay consistent through the short and avoid the teal = good / red = bad meaning.
 - Exaggerated expressions: wide eyes, raised brows, sweat, shock, sly smile, eye-roll.
 - Placement: centre or centre-right, face large and readable on mobile. Occasional big close-up characters cropped at the edges for depth.
 
@@ -176,8 +176,8 @@ Each phase ends with: deliverables working in Studio, lint clean, tracker update
 |---|---|---|---|---|
 | 0 | Reset | Done | 2026-11-29 | Removed whiteboard/, Composition.tsx, export-sfx.mjs, old assets; scaffolded kit folders; kept src/lib/remocn/glide.ts and the "@/" alias; placeholder Phase0Check composition (remove in Phase 1); lint clean |
 | 1 | Stage and canvas | Done | 2026-11-29 | CANVAS 1080x1920@30; Stage 920 px wide with 80 px blurred mirrored pillars (SEAM_BLEED hides blur seam); SafeZoneGuide is Studio-only; Phase0Check removed; StageTest kept as regression composition; pillar prop reserved for cheap 3D backdrops (Phase 4) |
-| 2 | Theme and fonts | In progress | 2026-11-29 | |
-| 3 | Stick-figure character system | Not started | | |
+| 2 | Theme and fonts | Done | 2026-11-29 | theme.ts tokens (money/env/character/stroke/caption/label styles); Fredoka 600 captions + Lilita One labels via @remotion/google-fonts; ThemeTest composition; tsconfig lib set to es2018 |
+| 3 | Stick-figure character system | In progress | 2026-11-29 | |
 | 4 | 3D world kit | Not started | | |
 | 5 | Shot system and camera | Not started | | |
 | 6 | Props and explainer animation | Not started | | |
