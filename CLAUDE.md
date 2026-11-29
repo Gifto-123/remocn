@@ -177,7 +177,7 @@ Each phase ends with: deliverables working in Studio, lint clean, tracker update
 | 0 | Reset | Done | 2026-11-29 | Removed whiteboard/, Composition.tsx, export-sfx.mjs, old assets; scaffolded kit folders; kept src/lib/remocn/glide.ts and the "@/" alias; placeholder Phase0Check composition (remove in Phase 1); lint clean |
 | 1 | Stage and canvas | Done | 2026-11-29 | CANVAS 1080x1920@30; Stage 920 px wide with 80 px blurred mirrored pillars (SEAM_BLEED hides blur seam); SafeZoneGuide is Studio-only; Phase0Check removed; StageTest kept as regression composition; pillar prop reserved for cheap 3D backdrops (Phase 4) |
 | 2 | Theme and fonts | Done | 2026-11-29 | theme.ts tokens (money/env/character/stroke/caption/label styles); Fredoka 600 captions + Lilita One labels via @remotion/google-fonts; ThemeTest composition; tsconfig lib set to es2018 |
-| 3 | Stick-figure character system | In progress | 2026-11-29 | |
+| 3 | Stick-figure character system | Awaiting approval | 2026-11-29 | Rig in src/kit/character (angle-based FK skeleton, 9 poses, 8 expressions, hats, suit/tie, accessories, hand items); narrator look A (orange shirt + backwards cap with gold coin badge); Person A blue / Person B pink avoid teal and red; blink, breathing, head turn, squash/stretch, pop-in helpers; CharacterSheet composition; lint clean |
 | 4 | 3D world kit | Not started | | |
 | 5 | Shot system and camera | Not started | | |
 | 6 | Props and explainer animation | Not started | | |
