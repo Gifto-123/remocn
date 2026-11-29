@@ -1,17 +1,19 @@
 import React from "react";
 import {Composition} from "remotion";
-
-const Phase0Check: React.FC = () => null;
+import {CANVAS} from "./kit/stage";
+import {StageTest, STAGE_TEST_DURATION} from "./shorts/StageTest";
 
 export const RemotionRoot: React.FC = () => {
   return (
-    <Composition
-      id="Phase0Check"
-      component={Phase0Check}
-      durationInFrames={1}
-      fps={30}
-      width={1080}
-      height={1920}
-    />
+    <>
+      <Composition
+        id="StageTest"
+        component={StageTest}
+        durationInFrames={STAGE_TEST_DURATION}
+        fps={CANVAS.fps}
+        width={CANVAS.width}
+        height={CANVAS.height}
+      />
+    </>
   );
 };
