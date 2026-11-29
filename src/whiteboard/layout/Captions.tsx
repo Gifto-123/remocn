@@ -12,6 +12,52 @@ import {createTikTokStyleCaptions, type Caption, type TikTokPage} from "@remotio
 import {fitText} from "@remotion/layout-utils";
 import {EDITORIAL_FONTS, EDITORIAL_PALETTE as P} from "../core/theme";
 
+export type CaptionWord = Caption;
+
+type WhisperToken = {
+  text?: unknown;
+  offsets?: {from?: unknown; to?: unknown};
+  p?: unknown;
+};
+
+type WhisperSegment = {
+  tokens?: unknown;
+};
+
+/** Converts whisper.cpp JSON token output into the Caption shape used by Remotion. */
+export const wordsFromWhisper = (input: unknown): CaptionWord[] => {
+  const transcription = (input as {transcription?: unknown} | null)?.transcription;
+  if (!Array.isArray(transcription)) {
+    return [];
+  }
+
+  const words: CaptionWord[] = [];
+  for (const segment of transcription as WhisperSegment[]) {
+    if (!Array.isArray(segment.tokens)) {
+      continue;
+    }
+
+    for (const rawToken of segment.tokens as WhisperToken[]) {
+      const text = typeof rawToken.text === "string" ? rawToken.text : "";
+      const from = Number(rawToken.offsets?.from);
+      const to = Number(rawToken.offsets?.to);
+      if (!text || text.startsWith("[_") || !Number.isFinite(from) || !Number.isFinite(to) || to <= from) {
+        continue;
+      }
+
+      words.push({
+        text,
+        startMs: from,
+        endMs: to,
+        timestampMs: null,
+        confidence: typeof rawToken.p === "number" ? rawToken.p : null,
+      });
+    }
+  }
+
+  return words;
+};
+
 /**
  * Word-highlight captions for Shorts (1080x1920). Official Remotion flow:
  * Whisper JSON -> `toCaptions()` (scripts/to-captions.mjs) -> Caption[] JSON in public/
