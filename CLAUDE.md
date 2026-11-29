@@ -174,8 +174,8 @@ Each phase ends with: deliverables working in Studio, lint clean, tracker update
 
 | Phase | Name | Status | Date | Notes |
 |---|---|---|---|---|
-| 0 | Reset | Not started | | |
-| 1 | Stage and canvas | Not started | | |
+| 0 | Reset | Done | 2026-11-29 | Removed whiteboard/, Composition.tsx, export-sfx.mjs, old assets; scaffolded kit folders; kept src/lib/remocn/glide.ts and the "@/" alias; placeholder Phase0Check composition (remove in Phase 1); lint clean |
+| 1 | Stage and canvas | In progress | 2026-11-29 | |
 | 2 | Theme and fonts | Not started | | |
 | 3 | Stick-figure character system | Not started | | |
 | 4 | 3D world kit | Not started | | |
