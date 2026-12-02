@@ -1,44 +1,32 @@
-import { Composition, staticFile, type CalculateMetadataFunction } from 'remotion';
-import { CaptionsSchema, SceneDataSchema } from './scene/schema';
-import {
-  SceneComposition,
-  SceneCompositionPropsSchema,
-  type SceneCompositionProps,
-} from './scene/SceneComposition';
-import { getAudioDuration } from './get-audio-duration';
-import sampleSceneData from './data/sample/sceneData.json';
-import sampleCaptions from './data/sample/captions.json';
+import {AbsoluteFill, Composition} from 'remotion';
 
-const FPS = 30;
-const TAIL_SECONDS = 0.3;
-
-// Parsing here also validates the sample at startup.
-const defaultProps: SceneCompositionProps = {
-  sceneData: SceneDataSchema.parse(sampleSceneData),
-  captions: CaptionsSchema.parse(sampleCaptions),
-  audioSrc: 'audio/sample/narration.wav',
+const Placeholder: React.FC = () => {
+  return (
+    <AbsoluteFill
+      style={{
+        alignItems: 'center',
+        backgroundColor: '#111827',
+        color: '#f9fafb',
+        display: 'flex',
+        fontFamily: 'Arial, sans-serif',
+        fontSize: 72,
+        justifyContent: 'center',
+      }}
+    >
+      Placeholder
+    </AbsoluteFill>
+  );
 };
 
-// The video is exactly as long as the narration, plus a short tail.
-const calculateMetadata: CalculateMetadataFunction<SceneCompositionProps> = async ({ props }) => {
-  const seconds = await getAudioDuration(staticFile(props.audioSrc));
-  return {
-    durationInFrames: Math.max(1, Math.ceil((seconds + TAIL_SECONDS) * FPS)),
-  };
-};
-
-export const RemotionRoot = () => {
+export const RemotionRoot: React.FC = () => {
   return (
     <Composition
-      id="RicksClip"
-      component={SceneComposition}
-      schema={SceneCompositionPropsSchema}
-      defaultProps={defaultProps}
-      calculateMetadata={calculateMetadata}
-      durationInFrames={300}
-      fps={FPS}
-      width={1080}
-      height={1920}
+      id="Placeholder"
+      component={Placeholder}
+      durationInFrames={150}
+      fps={30}
+      height={1080}
+      width={1920}
     />
   );
 };
