@@ -1,31 +1,29 @@
-import { Composition, type CalculateMetadataFunction } from 'remotion';
+import { Composition, staticFile, type CalculateMetadataFunction } from 'remotion';
 import { CaptionsSchema, SceneDataSchema } from './scene/schema';
 import {
   SceneComposition,
   SceneCompositionPropsSchema,
   type SceneCompositionProps,
 } from './scene/SceneComposition';
+import { getAudioDuration } from './get-audio-duration';
 import sampleSceneData from './data/sample/sceneData.json';
 import sampleCaptions from './data/sample/captions.json';
 
 const FPS = 30;
-const TAIL_SECONDS = 0.5;
+const TAIL_SECONDS = 0.3;
 
 // Parsing here also validates the sample at startup.
 const defaultProps: SceneCompositionProps = {
   sceneData: SceneDataSchema.parse(sampleSceneData),
   captions: CaptionsSchema.parse(sampleCaptions),
+  audioSrc: 'audio/sample/narration.wav',
 };
 
-// Phase 2: duration = end of the last spoken word + a short tail.
-// Phase 5 replaces this with the real narration audio length.
-const calculateMetadata: CalculateMetadataFunction<SceneCompositionProps> = ({ props }) => {
-  let lastEndMs = 0;
-  for (const caption of props.captions) {
-    lastEndMs = Math.max(lastEndMs, caption.endMs);
-  }
+// The video is exactly as long as the narration, plus a short tail.
+const calculateMetadata: CalculateMetadataFunction<SceneCompositionProps> = async ({ props }) => {
+  const seconds = await getAudioDuration(staticFile(props.audioSrc));
   return {
-    durationInFrames: Math.max(1, Math.ceil((lastEndMs / 1000 + TAIL_SECONDS) * FPS)),
+    durationInFrames: Math.max(1, Math.ceil((seconds + TAIL_SECONDS) * FPS)),
   };
 };
 
