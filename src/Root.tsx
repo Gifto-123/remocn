@@ -1,28 +1,12 @@
-import {AbsoluteFill, Composition} from 'remotion';
+import {Composition} from 'remotion';
 
-const Placeholder: React.FC = () => {
-  return (
-    <AbsoluteFill
-      style={{
-        alignItems: 'center',
-        backgroundColor: '#111827',
-        color: '#f9fafb',
-        display: 'flex',
-        fontFamily: 'Arial, sans-serif',
-        fontSize: 72,
-        justifyContent: 'center',
-      }}
-    >
-      Placeholder
-    </AbsoluteFill>
-  );
-};
+const EmptyComposition: React.FC = () => null;
 
 export const RemotionRoot: React.FC = () => {
   return (
     <Composition
       id="Placeholder"
-      component={Placeholder}
+      component={EmptyComposition}
       durationInFrames={150}
       fps={30}
       height={1920}
